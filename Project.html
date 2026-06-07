@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRC Graduate TransferHub Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style> 
+        body { font-family: 'Inter', sans-serif; background: #f4f7f6; color: #1e293b; }
+        .card { background: white; border-radius: 8px; border: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+
+    <header class="bg-[#0e633d] text-white px-8 py-4 shadow-md mb-8">
+        <h1 class="font-bold text-lg">GRC Graduate TransferHub Pro</h1>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-12 gap-8">
+        <!-- Sidebar Filters -->
+        <aside class="col-span-3">
+            <div class="bg-white p-6 rounded-lg border border-slate-200 shadow-sm sticky top-6">
+                <label class="text-[10px] font-bold uppercase text-slate-500 block mb-2">My Target Pathway</label>
+                <select id="select-major" onchange="renderPortal()" class="w-full bg-slate-50 border border-slate-200 p-2 rounded text-sm mb-6">
+                    <option value="all">All Majors</option>
+                    <option value="IT">IT</option>
+                    <option value="Comp Sci">Computer Science</option>
+                    <option value="Business">Business</option>
+                    <option value="Biology">Biology</option>
+                    <option value="Psychology">Psychology</option>
+                </select>
+
+                <label class="text-[10px] font-bold uppercase text-slate-500 block mb-2">Residency</label>
+                <select id="select-residency" onchange="renderPortal()" class="w-full bg-slate-50 border border-slate-200 p-2 rounded text-sm">
+                    <option value="all">All States</option>
+                    <option value="WA">Washington</option>
+                    <option value="OR">Oregon</option>
+                    <option value="CA">California</option>
+                </select>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="col-span-9">
+            <div class="bg-white px-8 py-6 rounded-lg shadow-sm border border-slate-200 mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="font-bold text-2xl text-slate-800">Destination Mapping</h2>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wide">Expanded Major & Organization Registry</p>
+                </div>
+                <span id="count-display" class="text-4xl font-bold text-[#0e633d]">10</span>
+            </div>
+            <div id="matrix-grid" class="grid grid-cols-3 gap-6"></div>
+        </main>
+    </div>
+
+    <script>
+        const institutionalMatrix = [
+            { school: 'UW Seattle', state: 'WA', cost: '$13.4k/yr', pop: '48k', req: 'COMPETITIVE | GPA: 2.5', ug: 'BS Info Tech, BS Comp Sci, BA Business, BS Biology', gr: 'MS Comp Sci, MBA Business, MS Psychology', orgs: 'VSA, AI Club, Women in Tech' },
+            { school: 'Seattle Univ', state: 'WA', cost: '$57.8k/yr', pop: '7k', req: 'HOLISTIC | GPA: 3', ug: 'BA Business, BS Biology, BA Psychology', gr: 'MBA Business, MA Psychology', orgs: 'VSA, AI Club' },
+            { school: 'WSU Pullman', state: 'WA', cost: '$13.4k/yr', pop: '30k', req: 'ACCESSIBLE | GPA: 2.5', ug: 'BA Business, BS Biology, BA Psychology', gr: 'MBA Business, MS Psychology', orgs: 'VSA, Cyber Club' },
+            { school: 'Univ of Oregon', state: 'OR', cost: '$14.5k/yr', pop: '23k', req: 'COMPETITIVE | GPA: 2.5', ug: 'BA Business, BS Biology, BA Psychology', gr: 'MBA Business, MS Psychology', orgs: 'VSA, Women in Tech' },
+            { school: 'Oregon State', state: 'OR', cost: '$12.0k/yr', pop: '35k', req: 'COMPETITIVE | GPA: 2.5', ug: 'BS Info Tech, BS Comp Sci, BA Business, BS Biology', gr: 'MS Comp Sci, MBA Business', orgs: 'VSA, Cyber Club, Women in Tech' },
+            { school: 'Portland State', state: 'OR', cost: '$9.8k/yr', pop: '22k', req: 'ACCESSIBLE | GPA: 2.2', ug: 'BS Info Tech, BS Comp Sci, BA Business, BS Biology', gr: 'MS Comp Sci, MBA Business', orgs: 'VSA, Cyber Club, AI Club' },
+            { school: 'UCLA', state: 'CA', cost: '$14.4k/yr', pop: '46k', req: 'HIGHLY COMPETITIVE | GPA: 3.4', ug: 'BS Comp Sci, BA Business, BS Biology, BA Psychology', gr: 'MS Comp Sci, MBA Business, MA Psychology', orgs: 'VSA, AI Club, Women in Tech' },
+            { school: 'USC', state: 'CA', cost: '$60k+/yr', pop: '49k', req: 'SELECTIVE | GPA: 3.5', ug: 'BS Comp Sci, BA Business, BS Biology, BA Psychology', gr: 'MS Comp Sci, MBA Business, MA Psychology', orgs: 'VSA, Cyber Club, AI Club' },
+            { school: 'UC Davis', state: 'CA', cost: '$14k/yr', pop: '39k', req: 'COMPETITIVE | GPA: 3.2', ug: 'BS Comp Sci, BA Business, BS Biology, BA Psychology', gr: 'MS Comp Sci, MBA Business', orgs: 'VSA, Women in Tech, Cyber Club' },
+            { school: 'UC Berkeley', state: 'CA', cost: '$15k/yr', pop: '45k', req: 'HIGHLY COMPETITIVE | GPA: 3.4', ug: 'BS Comp Sci, BA Business, BS Biology', gr: 'MS Comp Sci, MBA Business', orgs: 'VSA, AI Club, Women in Tech' }
+        ];
+
+        function renderPortal() {
+            const m = document.getElementById('select-major').value;
+            const r = document.getElementById('select-residency').value;
+            const grid = document.getElementById('matrix-grid');
+            
+            const filtered = institutionalMatrix.filter(i => 
+                (m === 'all' || i.ug.includes(m)) && 
+                (r === 'all' || i.state === r)
+            );
+            
+            document.getElementById('count-display').innerText = filtered.length;
+            grid.innerHTML = filtered.map(item => `
+                <div class="card p-5">
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="font-bold text-sm text-slate-800">${item.school}</h4>
+                        <span class="text-[10px] font-bold text-slate-500">${item.pop}</span>
+                    </div>
+                    <p class="text-[10px] font-bold text-[#0e633d] uppercase mb-4">${item.req}</p>
+                    <div class="space-y-3 pt-3 border-t border-slate-100 text-[10px]">
+                        <div><p class="font-bold text-slate-400 uppercase">Est. Cost:</p><p class="font-semibold text-red-500">${item.cost}</p></div>
+                        <div><p class="font-bold text-slate-400 uppercase">UG Programs:</p><p class="font-medium text-slate-700">${item.ug}</p></div>
+                        <div><p class="font-bold text-slate-400 uppercase">Grad Programs:</p><p class="font-medium text-slate-700">${item.gr}</p></div>
+                        <div><p class="font-bold text-slate-400 uppercase">Student Orgs:</p><p class="font-medium text-[#0e633d]">${item.orgs}</p></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderPortal();
+    </script>
+</body>
+</html>
